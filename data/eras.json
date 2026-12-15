@@ -1,0 +1,16 @@
+[
+  {"id": "lanes4", "name": "4 линии · ранний доступ", "from": 0, "to": 5495,
+   "start": "", "until": "25.02.2025", "target": "5491",
+   "steamdb": "https://steamdb.info/patchnotes/17328846/",
+   "hint": "последний манифест до 25.02.2025 (версия 5491, 12.02.2025)"},
+  {"id": "lanes3", "name": "3 линии · до Old Gods, New Blood", "from": 5496, "to": 6126,
+   "start": "25.02.2025", "until": "22.01.2026", "target": "6111",
+   "steamdb": "https://steamdb.info/patchnotes/21580998/",
+   "hint": "последний манифест до 22.01.2026 (версия 6111, 21.01.2026)"},
+  {"id": "ognb", "name": "Old Gods, New Blood", "from": 6127, "to": 6710,
+   "start": "22.01.2026", "until": "29.09.2026", "target": "6694",
+   "hint": "последний манифест до 29.09.2026"},
+  {"id": "cns", "name": "City Never Sleeps", "from": 6711, "to": 999999,
+   "start": "29.09.2026", "until": "",
+   "hint": "текущая эпоха — обычно хватает самой игры"}
+]

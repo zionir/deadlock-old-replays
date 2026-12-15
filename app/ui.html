@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><circle cx='24' cy='24' r='21' fill='%23150f08' stroke='%23d2aa52' stroke-width='3'/><path d='M13 16h22L24 35z' fill='%23d2aa52'/></svg>">
+<meta charset="utf-8">
+<title>Deadlock · Old Replays</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{
+  --ink:#08070600; --bg:#0b0a09; --panel:rgba(22,19,16,.78); --panel2:rgba(32,27,23,.9); --solid:#15120f;
+  --line:rgba(214,176,92,.16); --line2:rgba(255,240,220,.07); --text:#f1e8d8; --muted:#a39684; --dim:#6a5f54;
+  --brass:#d2aa52; --brass2:#f4d892; --brass3:#8a6a26; --teal:#4fd1c5; --green:#86d993; --amber:#f2b84b; --red:#e65a43;
+  --e-lanes4:#d98b6a; --e-lanes3:#8fa6c7; --e-ognb:#d2aa52; --e-cns:#4fd1c5;
+  --head:"Bahnschrift SemiCondensed","Bahnschrift","DIN Condensed","Roboto Condensed","Arial Narrow",sans-serif;
+  --body:"Segoe UI Variable Text","Segoe UI",Inter,system-ui,sans-serif;
+  --mono:"Cascadia Mono",Consolas,"DejaVu Sans Mono",monospace;
+  --r:14px;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font:14px/1.45 var(--body);overflow:hidden;-webkit-font-smoothing:antialiased}
+::selection{background:var(--brass3);color:#fff}
+button,input,select{font:inherit;color:inherit}
+a{color:var(--brass2)}
+
+/* ---------- атмосфера */
+.atmo{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.atmo .g1{position:absolute;width:900px;height:900px;left:-250px;top:-380px;border-radius:50%;
+  background:radial-gradient(circle,rgba(210,170,82,.20),transparent 62%);filter:blur(10px);animation:drift 26s ease-in-out infinite alternate}
+.atmo .g2{position:absolute;width:1000px;height:1000px;right:-380px;bottom:-480px;border-radius:50%;
+  background:radial-gradient(circle,rgba(79,209,197,.13),transparent 60%);animation:drift 34s ease-in-out infinite alternate-reverse}
+.atmo .g3{position:absolute;width:700px;height:500px;left:35%;top:40%;border-radius:50%;
+  background:radial-gradient(ellipse,rgba(150,60,40,.10),transparent 65%);animation:drift 40s ease-in-out infinite alternate}
+.atmo .noise{position:absolute;inset:-50%;opacity:.07;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");animation:grain 1.2s steps(6) infinite}
+.atmo .vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,transparent 55%,rgba(0,0,0,.65))}
+.atmo .deco{position:absolute;inset:0;opacity:.05;background:
+  repeating-linear-gradient(90deg,transparent 0 119px,var(--brass) 119px 120px),
+  repeating-linear-gradient(0deg,transparent 0 119px,var(--brass) 119px 120px)}
+@keyframes drift{to{transform:translate(120px,60px) scale(1.12)}}
+@keyframes grain{0%{transform:translate(0,0)}25%{transform:translate(-5%,3%)}50%{transform:translate(4%,-4%)}75%{transform:translate(-3%,-2%)}100%{transform:translate(2%,5%)}}
+
+/* ---------- каркас */
+.app{position:relative;z-index:1;display:grid;grid-template-columns:248px 1fr;height:100vh}
+.side{display:flex;flex-direction:column;padding:26px 18px 18px;border-right:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(16,13,11,.92),rgba(12,10,9,.82));backdrop-filter:blur(8px)}
+.logo{display:flex;gap:12px;align-items:center;padding:0 6px 26px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.logo svg{flex:none;filter:drop-shadow(0 0 14px rgba(210,170,82,.45))}
+.logo .t1{font:600 11px/1 var(--head);letter-spacing:.42em;color:var(--brass)}
+.logo .t2{font:700 24px/1.02 var(--head);letter-spacing:.04em;margin-top:6px;
+  background:linear-gradient(180deg,#fff5dd,#d7b465 70%,#9a7330);-webkit-background-clip:text;background-clip:text;color:transparent}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav button{all:unset;cursor:pointer;display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;
+  color:var(--muted);font:600 15px var(--head);letter-spacing:.08em;text-transform:uppercase;position:relative;transition:.18s}
+.nav button svg{opacity:.7}
+.nav button:hover{color:var(--text);background:rgba(255,240,220,.04)}
+.nav button.on{color:var(--brass2);background:linear-gradient(90deg,rgba(210,170,82,.16),rgba(210,170,82,.02))}
+.nav button.on::before{content:"";position:absolute;left:-18px;top:8px;bottom:8px;width:3px;border-radius:2px;background:var(--brass);box-shadow:0 0 12px var(--brass)}
+.nav .badge{margin-left:auto;font:600 11px var(--body);letter-spacing:0;background:var(--red);color:#fff;border-radius:20px;padding:1px 7px}
+.side .foot{margin-top:auto;padding:14px 8px 0;border-top:1px solid var(--line);font-size:12px;color:var(--muted);display:grid;gap:8px}
+.side .foot b{color:var(--text);font-weight:600}
+.live{display:inline-flex;align-items:center;gap:7px}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--dim)}
+.live.on i{background:var(--green);box-shadow:0 0 10px var(--green);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.4}}
+
+.main{position:relative;overflow:hidden;display:flex;flex-direction:column}
+.top{display:flex;align-items:flex-end;gap:18px;padding:26px 34px 18px}
+.eyebrow{font:600 11px var(--head);letter-spacing:.4em;color:var(--brass);text-transform:uppercase;display:flex;align-items:center;gap:10px}
+.eyebrow::before{content:"";width:22px;height:1px;background:var(--brass)}
+h1{margin:6px 0 0;font:700 40px/1 var(--head);letter-spacing:.02em;text-transform:uppercase}
+h1 em{font-style:normal;color:var(--brass2)}
+.sub{color:var(--muted);margin-top:6px}
+.top .sp{flex:1}
+.view{display:none;flex:1;min-height:0}
+.view.on{display:flex}
+.scroll{overflow:auto;flex:1;min-width:0;padding:0 34px 34px}
+.scroll::-webkit-scrollbar{width:10px}.scroll::-webkit-scrollbar-thumb{background:rgba(210,170,82,.18);border-radius:8px;border:3px solid transparent;background-clip:padding-box}
+
+/* ---------- кнопки, поля */
+.btn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 18px;border-radius:10px;
+  font:600 14px var(--head);letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--line);background:rgba(255,240,220,.04);color:var(--text);transition:.15s;white-space:nowrap}
+.btn:hover{border-color:rgba(214,176,92,.45);background:rgba(214,176,92,.08)}
+.btn:active{transform:translateY(1px)}
+.btn.gold{color:#1d1406;border:0;background:linear-gradient(180deg,#f6dc98,#d2aa52 55%,#a67c2e);box-shadow:0 6px 24px -8px rgba(210,170,82,.7),inset 0 1px 0 rgba(255,255,255,.5);position:relative;overflow:hidden}
+.btn.gold::after{content:"";position:absolute;top:0;bottom:0;width:60px;left:-80px;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:shine 3.6s infinite}
+@keyframes shine{0%,70%{left:-80px}100%{left:120%}}
+.btn.gold:hover{filter:brightness(1.07)}
+.btn.danger{color:var(--red);border-color:rgba(230,90,67,.3)}
+.btn.danger:hover{background:rgba(230,90,67,.1);border-color:var(--red)}
+.btn.sm{padding:7px 12px;font-size:12px}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.field{display:flex;align-items:center;gap:10px;background:rgba(10,8,7,.6);border:1px solid var(--line);border-radius:10px;padding:0 12px;transition:.15s}
+.field:focus-within{border-color:rgba(214,176,92,.6);box-shadow:0 0 0 3px rgba(210,170,82,.12)}
+.field input{all:unset;flex:1;padding:10px 0;min-width:0}
+.field input::placeholder{color:var(--dim)}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{all:unset;box-sizing:border-box;cursor:pointer;padding:7px 14px;border-radius:30px;border:1px solid var(--line2);color:var(--muted);font:600 12px var(--head);letter-spacing:.12em;text-transform:uppercase;transition:.15s}
+.pill:hover{color:var(--text);border-color:var(--line)}
+.pill.on{color:#1d1406;background:var(--brass);border-color:var(--brass)}
+.pill .n{opacity:.65;margin-left:6px}
+select.sel{appearance:none;background:rgba(10,8,7,.6) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M0 0l5 6 5-6' fill='%23d2aa52'/></svg>") no-repeat right 12px center;border:1px solid var(--line);border-radius:10px;padding:9px 32px 9px 12px;cursor:pointer}
+select.sel option{background:#171310}
+
+/* ---------- деко-рамка */
+.deco-card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);backdrop-filter:blur(10px)}
+.deco-card::before,.deco-card::after{content:"";position:absolute;width:14px;height:14px;border:1px solid var(--brass);opacity:.55}
+.deco-card::before{top:6px;left:6px;border-right:0;border-bottom:0}
+.deco-card::after{bottom:6px;right:6px;border-left:0;border-top:0}
+
+/* ---------- эпохи */
+.eras{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;position:relative;margin:4px 0 26px}
+.eras::before{content:"";position:absolute;left:4%;right:4%;top:31px;height:1px;background:linear-gradient(90deg,var(--e-lanes4),var(--e-lanes3),var(--e-ognb),var(--e-cns));opacity:.5}
+.era{cursor:pointer;padding:18px 18px 16px;transition:.2s;--c:var(--brass)}
+.era:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--c) 50%,transparent)}
+.era.sel{border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 18px 40px -20px var(--c)}
+.era .node{width:26px;height:26px;transform:rotate(45deg);border:2px solid var(--c);background:var(--solid);margin:0 0 14px 2px;position:relative;box-shadow:0 0 16px color-mix(in srgb,var(--c) 60%,transparent)}
+.era .node::after{content:"";position:absolute;inset:5px;background:var(--c)}
+.era .nm{font:700 19px var(--head);letter-spacing:.04em;text-transform:uppercase;color:var(--c)}
+.era .dt{color:var(--muted);font-size:12px;margin-top:2px}
+.era .stat{display:flex;align-items:baseline;gap:8px;margin-top:14px}
+.era .stat b{font:700 30px var(--head)}
+.era .bar{height:5px;border-radius:5px;background:rgba(255,255,255,.06);overflow:hidden;margin:10px 0 12px}
+.era .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--c),color-mix(in srgb,var(--c) 40%,white));box-shadow:0 0 12px var(--c)}
+.era .bl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.tag{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:6px;font:600 11px var(--head);letter-spacing:.1em;text-transform:uppercase;border:1px solid currentColor}
+.tag.ok{color:var(--green)}.tag.no{color:var(--red)}.tag.mid{color:var(--amber)}.tag.t{color:var(--teal)}
+
+/* ---------- сетка реплеев */
+.toolbar{display:flex;gap:12px;align-items:center;margin:0 -12px 18px;position:sticky;top:0;z-index:3;padding:10px 12px;border-radius:14px;
+  background:rgba(14,12,10,.72);backdrop-filter:blur(14px);border:1px solid var(--line2)}
+.toolbar .field{flex:1;max-width:340px;min-width:150px}
+.toolbar .pills{flex-wrap:nowrap}.toolbar .pill{padding:7px 12px;letter-spacing:.08em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:14px}
+.rc{position:relative;padding:16px 16px 14px;cursor:pointer;transition:transform .18s,border-color .18s,box-shadow .18s;overflow:hidden;--c:var(--brass);animation:rise .35s both}
+.rc::before{width:10px;height:10px}
+.rc:hover{transform:translateY(-3px);border-color:rgba(214,176,92,.45);box-shadow:0 20px 40px -24px rgba(0,0,0,.9),0 0 0 1px rgba(214,176,92,.12)}
+.rc.sel{border-color:var(--brass);box-shadow:0 0 0 1px var(--brass),0 24px 50px -24px rgba(210,170,82,.55)}
+.rc .stripe{position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--c);box-shadow:0 0 14px var(--c)}
+.rc .row1{display:flex;align-items:center;gap:8px;font:600 12px var(--head);letter-spacing:.12em;color:var(--muted)}
+.rc .row1 .v{color:var(--c)}
+.rc .row1 .st{margin-left:auto}
+.rc .id{font:700 30px/1 var(--head);letter-spacing:.03em;margin:14px 0 6px;
+  background:linear-gradient(180deg,#fff6e2,#e2c27c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.rc .meta{color:var(--muted);font-size:13px;display:flex;gap:10px}
+.rc .meta b{color:var(--text);font-weight:600}
+.rc .play{position:absolute;right:14px;bottom:12px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;
+  background:linear-gradient(180deg,#f6dc98,#c99d44);color:#1d1406;opacity:0;transform:scale(.7);transition:.2s;box-shadow:0 0 24px rgba(210,170,82,.6)}
+.rc:hover .play,.rc.sel .play{opacity:1;transform:none}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:currentColor;box-shadow:0 0 8px currentColor}
+.s-exact{color:var(--green)}.s-era{color:var(--green)}.s-cur{color:var(--teal)}.s-try{color:var(--amber)}.s-none{color:var(--red)}.s-error{color:var(--dim)}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+.empty{padding:60px 20px;text-align:center;color:var(--muted)}
+.empty .big{font:700 22px var(--head);letter-spacing:.08em;text-transform:uppercase;color:var(--text);margin-bottom:6px}
+
+/* ---------- панель деталей */
+.detail{width:360px;flex:none;margin:0 34px 34px 0;padding:26px;display:flex;flex-direction:column;overflow:auto}
+.detail .id{font:700 46px/1 var(--head);letter-spacing:.02em;margin:10px 0 12px;background:linear-gradient(180deg,#fff6e2,#d9b25f);-webkit-background-clip:text;background-clip:text;color:transparent;word-break:break-all}
+.detail .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.playbig{width:100%;padding:18px;font-size:19px;letter-spacing:.22em;border-radius:12px}
+.rows{margin:18px 0;display:grid;gap:0}
+.rows div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line2);font-size:13px}
+.rows span{color:var(--muted)}
+.rows b{font-weight:600;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px}
+.note{font-size:13px;color:var(--muted);padding:12px 14px;border-radius:10px;background:rgba(255,240,220,.03);border:1px solid var(--line2)}
+.note.warn{border-color:rgba(242,184,75,.3);color:#e9d2a2}
+.note.bad{border-color:rgba(230,90,67,.35);color:#f0b6a8}
+.placeholder{margin:auto;text-align:center;color:var(--muted)}
+.placeholder svg{opacity:.35;margin-bottom:14px}
+
+/* ---------- билды */
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.bc{padding:22px;--c:var(--brass);overflow:hidden}
+.bc .ver{font:700 54px/1 var(--head);color:var(--c);text-shadow:0 0 30px color-mix(in srgb,var(--c) 45%,transparent)}
+.bc .lb{font:600 15px var(--head);letter-spacing:.08em;text-transform:uppercase;margin-top:8px}
+.bc .rows{margin:14px 0}
+.bc .acts{display:flex;gap:8px}
+.bc.dl{background:repeating-linear-gradient(-45deg,rgba(210,170,82,.06) 0 14px,transparent 14px 28px),var(--panel);background-size:200% 100%;animation:stripes 2s linear infinite}
+@keyframes stripes{to{background-position:-40px 0}}
+.bc.add{display:grid;place-items:center;text-align:center;cursor:pointer;border-style:dashed;color:var(--muted);min-height:240px}
+.bc.add:hover{color:var(--brass2);border-color:var(--brass)}
+.bc.add .plus{font:300 64px/1 var(--head)}
+
+/* ---------- загрузка */
+.dlwrap{display:grid;grid-template-columns:1fr 340px;gap:20px;align-items:start}
+.step{padding:22px 24px;margin-bottom:16px}
+.step h3{margin:0 0 4px;font:700 20px var(--head);letter-spacing:.06em;text-transform:uppercase;display:flex;align-items:center;gap:12px}
+.step h3 .n{width:30px;height:30px;display:grid;place-items:center;transform:rotate(45deg);border:1px solid var(--brass);font-size:14px}
+.step h3 .n span{transform:rotate(-45deg);color:var(--brass2)}
+.step .hint{color:var(--muted);margin:0 0 16px 42px;font-size:13px}
+.step .body{margin-left:42px}
+.choice{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.opt{cursor:pointer;padding:14px 16px;border-radius:12px;border:1px solid var(--line2);background:rgba(255,240,220,.02);transition:.15s;--c:var(--brass)}
+.opt:hover{border-color:var(--line)}
+.opt.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 9%,transparent);box-shadow:0 0 0 1px var(--c)}
+.opt .t{font:700 15px var(--head);letter-spacing:.06em;text-transform:uppercase;color:var(--c)}
+.opt .d{font-size:12px;color:var(--muted);margin-top:4px}
+.opt .big{font:700 26px var(--head);margin-top:8px;color:var(--text)}
+.mf{display:grid;grid-template-columns:170px 1fr auto;gap:10px;align-items:center;margin-bottom:8px}
+.mf .lbl{font:600 13px var(--mono);color:var(--muted)}
+.mf .lbl small{display:block;font:11px var(--body);color:var(--dim)}
+.mf .field input{font-family:var(--mono);letter-spacing:.04em}
+.result{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:12px;margin-top:14px;background:rgba(255,240,220,.03);border:1px solid var(--line2)}
+.result.ok{border-color:rgba(134,217,147,.45);background:rgba(134,217,147,.07)}
+.result.bad{border-color:rgba(230,90,67,.45);background:rgba(230,90,67,.07)}
+.result .ic{font-size:22px}
+.spin{width:18px;height:18px;border:2px solid var(--line);border-top-color:var(--brass);border-radius:50%;animation:sp 0.9s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.check{display:flex;align-items:center;gap:10px;cursor:pointer;color:var(--muted);margin-top:14px;user-select:none}
+.check input{display:none}
+.check i{width:20px;height:20px;border-radius:6px;border:1px solid var(--line);display:grid;place-items:center;transition:.15s}
+.check input:checked+i{background:var(--brass);border-color:var(--brass)}
+.check input:checked+i::after{content:"✓";color:#1d1406;font-weight:700;font-size:13px}
+.side-info{padding:22px;position:sticky;top:0}
+.side-info h4{margin:0 0 10px;font:700 15px var(--head);letter-spacing:.14em;text-transform:uppercase;color:var(--brass)}
+.side-info p,.side-info li{color:var(--muted);font-size:13px}
+.side-info ul{padding-left:18px;margin:8px 0}
+.side-info b{color:var(--text)}
+
+/* ---------- настройки */
+.form{max-width:860px;padding:26px 28px}
+.frow{display:grid;grid-template-columns:240px 1fr auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px dashed var(--line2)}
+.frow:last-of-type{border:0}
+.frow label{font:600 14px var(--head);letter-spacing:.06em;text-transform:uppercase}
+.frow small{display:block;font:12px var(--body);color:var(--muted);text-transform:none;letter-spacing:0;word-break:break-all}
+
+/* ---------- тосты, модалка */
+.toasts{position:fixed;right:24px;top:24px;display:grid;gap:10px;z-index:90}
+.toast{min-width:300px;max-width:460px;padding:14px 18px;border-radius:12px;background:rgba(24,20,17,.96);border:1px solid var(--line);box-shadow:0 20px 40px -10px rgba(0,0,0,.8);animation:tin .25s both;display:flex;gap:12px;align-items:flex-start}
+.toast.ok{border-color:rgba(134,217,147,.45)}.toast.err{border-color:rgba(230,90,67,.55)}.toast.gold{border-color:var(--brass)}
+.toast .tx{flex:1;min-width:0;line-height:1.55}
+.toast code{white-space:nowrap;font-family:var(--mono);color:var(--brass2);background:rgba(210,170,82,.1);padding:1px 6px;border-radius:5px}
+@keyframes tin{from{opacity:0;transform:translateY(12px)}}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);display:none;place-items:center;z-index:80}
+.modal.on{display:grid}
+.modal .box{width:460px;padding:28px}
+.modal h2{margin:0 0 10px;font:700 24px var(--head);letter-spacing:.06em;text-transform:uppercase}
+.modal p{color:var(--muted);margin:0 0 22px}
+.modal .acts{display:flex;gap:10px;justify-content:flex-end}
+.onb{display:flex;align-items:center;gap:18px;padding:18px 22px;margin-bottom:20px;--c:var(--brass)}
+.onb .ic{width:44px;height:44px;flex:none;display:grid;place-items:center;transform:rotate(45deg);border:1px solid var(--brass);box-shadow:0 0 18px rgba(210,170,82,.35)}
+.onb .ic span{transform:rotate(-45deg);font:700 18px var(--head);color:var(--brass2)}
+.onb b{font:700 16px var(--head);letter-spacing:.06em;text-transform:uppercase}
+.onb p{margin:3px 0 0;color:var(--muted);font-size:13px}
+.dock{position:fixed;right:24px;bottom:24px;width:420px;z-index:40;padding:18px 20px;display:none;animation:tin .25s both}
+.dock.on{display:block}
+.dock .hd{display:flex;align-items:center;gap:10px}
+.dock .hd b{font:700 15px var(--head);letter-spacing:.08em;text-transform:uppercase;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dock .ph{color:var(--muted);font-size:12.5px;margin:8px 0 10px;min-height:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prog{height:8px;border-radius:8px;background:rgba(255,255,255,.07);overflow:hidden;position:relative}
+.prog i{position:absolute;left:0;top:0;bottom:0;border-radius:8px;background:linear-gradient(90deg,#a67c2e,#f4d892);box-shadow:0 0 14px rgba(210,170,82,.7);transition:width .6s}
+.prog.ind i{width:35%!important;animation:ind 1.3s ease-in-out infinite}
+@keyframes ind{0%{left:-35%}100%{left:100%}}
+.dock .ft{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:12px;color:var(--muted)}
+.dock .ft .sp{flex:1}
+.dock pre{max-height:180px;overflow:auto;font:11px/1.45 var(--mono);color:var(--muted);background:rgba(0,0,0,.35);border-radius:8px;padding:10px;margin:12px 0 0;white-space:pre-wrap;word-break:break-all;display:none}
+.dock.log pre{display:block}
+.dock.done{border-color:rgba(134,217,147,.5)}.dock.fail{border-color:rgba(230,90,67,.6)}
+.qrm{position:fixed;inset:0;z-index:70;background:rgba(5,4,3,.78);backdrop-filter:blur(6px);display:none;place-items:center}
+.qrm.on{display:grid}
+.qrm .box{width:560px;padding:30px 32px;text-align:center}
+.qrm h2{margin:0 0 6px;font:700 26px var(--head);letter-spacing:.06em;text-transform:uppercase}
+.qrm .qr{background:#fff;border-radius:14px;padding:14px;width:300px;height:300px;margin:18px auto;box-shadow:0 0 0 6px rgba(210,170,82,.25),0 0 60px rgba(210,170,82,.35)}
+.qrm .qr svg{width:100%;height:100%;display:block}
+.qrm ol{text-align:left;color:var(--muted);font-size:13.5px;margin:0 auto 18px;max-width:420px;padding-left:20px}
+.qrm ol b{color:var(--text)}
+.qrm .safe{font-size:12px;color:var(--green);margin-bottom:16px}
+.kbd{font:600 11px var(--mono);padding:2px 6px;border-radius:5px;border:1px solid var(--line);color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="atmo"><div class="deco"></div><div class="g1"></div><div class="g2"></div><div class="g3"></div><div class="noise"></div><div class="vig"></div></div>
+
+<div class="app">
+  <aside class="side">
+    <div class="logo">
+      <svg width="46" height="46" viewBox="0 0 48 48" fill="none" stroke="#d2aa52" stroke-width="1.6">
+        <circle cx="24" cy="24" r="21"/><circle cx="24" cy="24" r="15.5" opacity=".6"/>
+        <path d="M24 5v38M5 24h38" opacity=".35"/><path d="M13 16h22L24 35z" fill="rgba(210,170,82,.15)"/>
+        <circle cx="24" cy="22" r="3.4" fill="#f4d892" stroke="none"/>
+      </svg>
+      <div><div class="t1">DEADLOCK</div><div class="t2">OLD<br>REPLAYS</div></div>
+    </div>
+    <nav class="nav">
+      <button data-v="archive" class="on"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg>Архив<span class="badge" id="navNeed" hidden></span></button>
+      <button data-v="builds"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg>Билды</button>
+      <button data-v="download"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 4v11m-5-5l5 5 5-5M5 20h14"/></svg>Загрузка</button>
+      <button data-v="settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>Настройки</button>
+    </nav>
+    <div class="foot">
+      <div>Игра: <b id="fGame">—</b></div>
+      <div>Реплеев: <b id="fRep">0</b> · билдов: <b id="fBld">0</b></div>
+      <div class="live" id="fRun"><i></i><span>Deadlock не запущен</span></div>
+      <div id="fAcc" style="color:var(--dim)"></div>
+      <div style="color:var(--dim)">Old Replays <span id="fVer"></span> · неофициальная программа</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- АРХИВ -->
+    <section class="view on" id="v-archive" style="flex-direction:column">
+      <div class="top">
+        <div><div class="eyebrow">Архив матчей</div><h1>Твои <em>реплеи</em></h1><div class="sub" id="archSub"></div></div>
+        <div class="sp"></div>
+        <button class="btn" onclick="addDem()">＋ Добавить .dem</button>
+        <button class="btn" onclick="load(true)">⟳ Обновить</button>
+      </div>
+      <div style="display:flex;flex:1;min-height:0">
+        <div class="scroll" id="archScroll">
+          <div id="onb"></div>
+          <div class="eras" id="eras"></div>
+          <div class="toolbar">
+            <div class="field"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a39684" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" placeholder="Матч, версия…   /"></div>
+            <div class="pills" id="fpills"></div>
+            <div class="sp" style="flex:1"></div>
+            <select class="sel" id="sort"><option value="new">Сначала новые</option><option value="old">Сначала старые</option><option value="long">Самые длинные</option><option value="ver">По версии</option></select>
+          </div>
+          <div class="grid" id="grid"></div>
+        </div>
+        <div class="detail deco-card" id="detail"></div>
+      </div>
+    </section>
+
+    <!-- БИЛДЫ -->
+    <section class="view" id="v-builds" style="flex-direction:column">
+      <div class="top"><div><div class="eyebrow">Хранилище</div><h1>Билды <em>игры</em></h1><div class="sub">Одна старая версия на эпоху — и все реплеи той эпохи открываются.</div></div></div>
+      <div class="scroll"><div class="bgrid" id="bgrid"></div></div>
+    </section>
+
+    <!-- ЗАГРУЗКА -->
+    <section class="view" id="v-download" style="flex-direction:column">
+      <div class="top"><div><div class="eyebrow">Машина времени</div><h1>Скачать <em>старый билд</em></h1><div class="sub">Нужный билд подбирается сам. Ручной ввод манифестов — только если его нет в каталоге.</div></div></div>
+      <div class="scroll"><div class="dlwrap">
+        <div>
+          <div class="step deco-card"><h3><span class="n"><span>★</span></span>Автоподбор</h3><p class="hint">Программа сама смотрит, каких эпох не хватает твоим реплеям, и берёт подходящий билд из каталога.</p><div class="body" id="auto"></div></div>
+          <div class="eyebrow" style="margin:26px 0 14px">Свои манифесты — если нужного билда нет в каталоге</div>
+          <div class="step deco-card"><h3><span class="n"><span>1</span></span>Эпоха</h3><p class="hint" id="s1hint">Для какой эпохи нужен билд.</p><div class="body"><div class="choice" id="eraChoice"></div><div class="pills" id="presets" style="margin-top:14px"></div></div></div>
+          <div class="step deco-card"><h3><span class="n"><span>2</span></span>Манифесты</h3><p class="hint">Три ID из <b>одного</b> обновления на SteamDB. «Проверить» скачает только steam.inf и покажет версию.</p>
+            <div class="body"><div id="mfs"></div>
+              <div style="display:flex;gap:10px;margin-top:6px"><button class="btn" onclick="doCheck()">Проверить версию</button></div>
+              <div class="result" id="checkRes"><span class="ic">◇</span><span>Версия ещё не проверена.</span></div>
+            </div></div>
+          <div class="step deco-card"><h3><span class="n"><span>3</span></span>Режим и загрузка</h3><p class="hint">Лёгкий режим не качает карты обучения и теста героев и чужие языки. Герои, звуки и эффекты лежат в одном общем архиве игры — без него реплей не запустится.</p>
+            <div class="body">
+              <div class="choice" style="grid-template-columns:1fr 1fr" id="modeChoice">
+                <div class="opt on" data-m="light"><div class="t">Лёгкий · для реплеев</div><div class="d">Без обучения, теста героев и чужих языков</div><div class="big" id="estL">…</div></div>
+                <div class="opt" data-m="full"><div class="t">Полный</div><div class="d">Вся игра как есть</div><div class="big" id="estF">…</div></div>
+              </div>
+              <label class="check"><input type="checkbox" id="seed" checked><i></i>Взять текущую игру за основу — качать только отличия (без модов, реплеев и дампов)</label>
+              <div class="mf" style="margin-top:16px;grid-template-columns:170px 260px"><div class="lbl">Папка</div><div class="field"><input id="bname" value="build_old"></div></div>
+              <div style="margin-top:18px;display:flex;gap:12px;align-items:center"><button class="btn gold" style="padding:14px 28px;font-size:16px" onclick="doDownload()">↓ Скачать билд</button><span class="sub" id="dlNote"></span></div>
+            </div></div>
+        </div>
+        <div class="side-info deco-card">
+          <h4>Как это работает</h4>
+          <p>Реплей Deadlock открывается только игрой своей эпохи — после крупного обновления старые демки ломаются.</p>
+          <ul>
+            <li><b>Эпоха</b> — промежуток между крупными обновлениями. Одного билда на эпоху хватает.</li>
+            <li><b>Основа</b> — копия твоей игры, чтобы DepotDownloader докачал только отличия.</li>
+            <li><b>Лёгкий режим</b> отрезает карты и языки, которые реплею не нужны.</li>
+          </ul>
+          <h4 style="margin-top:18px">Вход в Steam</h4>
+          <p>Только по <b>QR-коду</b> из приложения Steam — пароль программа не спрашивает. Дальше вход запоминается.</p>
+          <h4 style="margin-top:18px">Где взять ID</h4>
+          <p>SteamDB → депот → <b>Manifests</b>. Бери последний манифест <b>до конца эпохи</b>, у всех трёх депотов — с одной даты.</p>
+          <div id="activeDl"></div>
+        </div>
+      </div></div>
+    </section>
+
+    <!-- НАСТРОЙКИ -->
+    <section class="view" id="v-settings" style="flex-direction:column">
+      <div class="top"><div><div class="eyebrow">Конфигурация</div><h1>Настрой<em>ки</em></h1></div></div>
+      <div class="scroll"><div class="form deco-card" id="form"></div></div>
+    </section>
+  </main>
+</div>
+
+<div class="dock deco-card" id="dock"></div>
+<div class="qrm" id="qrm"><div class="box deco-card">
+  <div class="eyebrow" style="justify-content:center">Вход в Steam</div>
+  <h2>Отсканируй QR-код</h2>
+  <div class="qr" id="qrimg"></div>
+  <ol><li>Открой <b>приложение Steam</b> на телефоне.</li><li>Внизу нажми на <b>щит Steam Guard</b>, затем на <b>значок QR</b>.</li><li>Наведи камеру на код и подтверди вход.</li></ol>
+  <div class="safe">🔒 Пароль не вводится и программе не передаётся — вход подтверждаешь в своём телефоне.</div>
+  <button class="btn" onclick="cancelJob()">Отмена</button>
+</div></div>
+<div class="modal" id="offline"><div class="box deco-card"><h2>Программа не отвечает</h2>
+  <p>Окно осталось открытым, но сама программа выключилась. Закрой это окно и запусти <b>Start.bat</b> ещё раз — скачанные билды никуда не делись.</p>
+  <div class="acts"><button class="btn gold" onclick="location.reload()">Попробовать снова</button></div></div></div>
+<div class="toasts" id="toasts"></div>
+<div class="modal" id="modal"><div class="box deco-card"><h2 id="mT"></h2><p id="mP"></p><div class="acts"><button class="btn" id="mNo">Отмена</button><button class="btn danger" id="mYes">Да</button></div></div></div>
+
+<script>
+const TOKEN = new URLSearchParams(location.hash.slice(1)).get("t") || "";
+let S = null, view = "archive", sel = null, filt = "all", eraF = null, buildOverride = "";
+let dl = {era:null, mode:"light", checking:0};
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ERA_C = {lanes4:"var(--e-lanes4)", lanes3:"var(--e-lanes3)", ognb:"var(--e-ognb)", cns:"var(--e-cns)"};
+const STAT = {exact:["Точная версия","s-exact"], era:["Подходит по эпохе","s-era"], try:["Попробовать","s-try"],
+              none:["Нужен билд","s-none"], error:["Битый файл","s-error"]};
+
+let offline = false;
+async function call(path, body){
+  let r;
+  try{
+    r = await fetch(path, {method: body===undefined?"GET":"POST", headers:{"X-Token":TOKEN,"Content-Type":"application/json"},
+                           body: body===undefined?undefined:JSON.stringify(body)});
+  }catch(e){
+    if(!offline){ offline = true; $("#offline").classList.add("on"); }
+    throw new Error("Программа не отвечает — перезапусти Start.bat");
+  }
+  if(offline){ offline = false; $("#offline").classList.remove("on"); }
+  const j = await r.json().catch(()=>({error:"Нет ответа"}));
+  if(!r.ok) throw new Error(j.error || r.status);
+  return j;
+}
+function toast(html, kind="", ms=4500){
+  const t = document.createElement("div"); t.className = "toast "+kind; t.innerHTML = `<div class="tx">${html}</div>`;
+  $("#toasts").appendChild(t); setTimeout(()=>{t.style.opacity=0;t.style.transition=".3s";setTimeout(()=>t.remove(),300)}, ms);
+}
+function confirmBox(title, text, yes="Да", kind="danger"){
+  return new Promise(res=>{ $("#mT").textContent=title; $("#mP").textContent=text; $("#mYes").textContent=yes; $("#mYes").className="btn "+kind;
+    $("#modal").classList.add("on"); const done=v=>{$("#modal").classList.remove("on");res(v)};
+    $("#mYes").onclick=()=>done(true); $("#mNo").onclick=()=>done(false); });
+}
+const fmtSize = n => n==null ? "…" : n>=1073741824 ? (n/1073741824).toFixed(1)+" ГБ" : n>=1048576 ? (n/1048576).toFixed(0)+" МБ" : (n/1024).toFixed(0)+" КБ";
+const fmtDur = s => s ? `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,"0")}` : "—";
+const fmtDate = t => new Date(t*1000).toLocaleDateString("ru-RU",{day:"2-digit",month:"2-digit",year:"numeric"});
+const fmtD = d => d ? d.split("-").reverse().join(".") : "";
+const playedOf = r => r.played ? "≈ "+fmtD(r.played) : fmtDate(r.mtime);
+const mapName = m => ({dl_midtown:"Основная карта", start:"Основная карта", dl_hideout:"Хайдаут"})[m] || m || "—";
+const spaced = id => String(id).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+const eraById = id => S.eras.find(e=>e.id===id);
+function statOf(r){ if((r.status==="exact"||r.status==="era") && r.in_current) return ["В текущей игре","s-cur"]; return STAT[r.status]||STAT.error; }
+
+async function load(manual){
+  try{ S = await call("/api/state"); render(); if(manual) toast("Обновлено","ok",1600); }
+  catch(e){ toast("Ошибка: "+esc(e.message),"err"); }
+}
+function render(){
+  if(!S) return;
+  const cur = S.builds.find(b=>b.current);
+  $("#fGame").textContent = cur ? "v"+cur.ver : "не найдена";
+  $("#fRep").textContent = S.replays.length; $("#fBld").textContent = S.builds.filter(b=>!b.current).length;
+  $("#fRun").classList.toggle("on", S.game_running); $("#fRun span").textContent = S.game_running ? "Deadlock запущен" : "Deadlock не запущен";
+  $("#fAcc").textContent = S.account ? "Steam: "+S.account : "Steam: вход по QR"; $("#fVer").textContent = "v"+S.version;
+  const needEras = S.eras.filter(e=>e.count && !e.ready && !(e.id==="cns" && cur)).length;
+  $("#navNeed").hidden = !needEras; $("#navNeed").textContent = needEras;
+  renderArchive(); renderBuilds(); renderDownload(); renderSettings(); renderJob();
+}
+
+/* ---------------- архив */
+const catForEra = id => Object.entries(S.catalog).filter(([v,e])=>(e.era||null)===id || (()=>{const n=+v,er=eraById(id);return er&&n>=er.from&&n<=er.to;})()).sort((a,b)=>+b[0]-+a[0]);
+function renderOnb(){
+  let h = "";
+  if(!S.dd) h = `<div class="onb deco-card"><div class="ic"><span>1</span></div><div style="flex:1"><b>Нужен DepotDownloader</b><p>Открытая утилита, которая скачивает старые версии игры прямо со Steam под твоим аккаунтом. Программа поставит её сама (~15 МБ).</p></div><button class="btn gold" onclick="installDD()" ${S.job&&["running","login"].includes(S.job.status)?"disabled":""}>Установить</button></div>`;
+  else if(!S.builds.find(b=>b.current)) h = `<div class="onb deco-card"><div class="ic"><span>!</span></div><div style="flex:1"><b>Не нашёл Deadlock</b><p>Укажи папку игры (…\\steamapps\\common\\Deadlock) в настройках.</p></div><button class="btn" onclick="show('settings')">Настройки</button></div>`;
+  $("#onb").innerHTML = h;
+}
+function eraButton(e){
+  if(e.best) return `<button class="btn sm gold" onclick="event.stopPropagation();quickDownload('${e.best}','${e.id}')">↓ Скачать v${e.best}</button>`;
+  return `<button class="btn sm" onclick="event.stopPropagation();goDownload('${e.id}')">↓ Свои манифесты</button>`;
+}
+async function quickDownload(ver, era){
+  const c = S.catalog[ver]; if(!c) return;
+  const have = S.builds.find(b=>!b.current && (b.ver===ver || b.expect_ver===ver));
+  if(have && have.complete && have.ver===ver){ toast(`Билд v${ver} уже скачан: <b>${esc(have.label)}</b>`,"ok"); return; }
+  if(have && !have.downloading){ if(await confirmBox(`Докачать v${ver}?`, `Билд «${have.label}» уже начат — продолжу его, игру заново копировать не буду.`, "Докачать", "gold")) resumeB(have.path); return; }
+  if(have && have.downloading){ toast("Этот билд уже качается","gold"); return; }
+  if(!S.dd) return toast("Сначала установи DepotDownloader — кнопка вверху архива.","err");
+  let est = null; try{ est = await call("/api/estimate",{light:true, maps:[]}); }catch(e){}
+  const size = est&&est.bytes ? fmtSize(est.bytes) : "~36 ГБ";
+  const free = est&&est.free!=null ? ` Свободно на диске: ${fmtSize(est.free)}.` : "";
+  if(est&&est.free!=null&&est.bytes&&est.free<est.bytes*1.05) return toast(`Не хватает места: нужно ${size}, свободно ${fmtSize(est.free)}. Смени папку билдов в настройках.`,"err",9000);
+  if(!await confirmBox(`Скачать билд v${ver}?`, `${c.name||""}. Займёт около ${size}.${free} Основа копируется из твоей игры, со Steam докачиваются только отличия. ${S.account?"Вход в Steam уже запомнен.":"Понадобится один раз отсканировать QR-код в приложении Steam."}`, "↓ Скачать", "gold")) return;
+  try{ S = await call("/api/download",{manifests:c.manifests, name:"build_"+ver, light:true, seed:true, maps:[], era, ver}); render(); }
+  catch(e){ toast(esc(e.message),"err",8000); }
+}
+async function installDD(){ try{ S = await call("/api/install_dd",{}); render(); }catch(e){ toast(esc(e.message),"err"); } }
+function renderArchive(){
+  renderOnb();
+  const ready = S.replays.filter(r=>["exact","era"].includes(r.status)).length;
+  $("#archSub").textContent = `${S.replays.length} матчей · ${ready} можно смотреть прямо сейчас`;
+  $("#eras").innerHTML = S.eras.map(e=>{
+    const pct = e.count ? Math.round(100*e.ready/e.count) : 0;
+    const hasB = e.builds.length;
+    const st = !e.count ? `<span class="tag t">нет реплеев</span>` : hasB ? `<span class="tag ok">✓ ${esc(e.builds.join(", "))}</span>`
+             : `<span class="tag no">нет билда</span>${eraButton(e)}`;
+    return `<div class="era deco-card ${eraF===e.id?"sel":""}" style="--c:${ERA_C[e.id]||"var(--brass)"}" onclick="eraF=eraF==='${e.id}'?null:'${e.id}';renderArchive()">
+      <div class="node"></div><div class="nm">${esc(e.name)}</div>
+      <div class="dt">${e.vmin?`версии ${e.vmin}–${e.vmax}`:"—"}${e.until?` · до ${esc(e.until)}`:" · сейчас"}</div>
+      <div class="stat"><b>${e.count}</b><span class="sub" style="margin:0">реплеев · готово ${e.ready}</span></div>
+      <div class="bar"><i style="width:${pct}%"></i></div><div class="bl">${st}</div></div>`;
+  }).join("");
+  const counts = {all:S.replays.length, ok:S.replays.filter(r=>["exact","era"].includes(r.status)).length,
+                  need:S.replays.filter(r=>["try","none"].includes(r.status)).length};
+  $("#fpills").innerHTML = [["all","Все"],["ok","Готовы"],["need","Нужен билд"]]
+    .map(([k,t])=>`<button class="pill ${filt===k?"on":""}" onclick="filt='${k}';renderArchive()">${t}<span class="n">${counts[k]}</span></button>`).join("");
+  const q = $("#q").value.trim().toLowerCase(), sort = $("#sort").value;
+  let list = S.replays.filter(r=>{
+    if(eraF && r.era!==eraF) return false;
+    if(filt==="ok" && !["exact","era"].includes(r.status)) return false;
+    if(filt==="need" && !["try","none"].includes(r.status)) return false;
+    return !q || `${r.match} ${r.ver} v${r.ver} ${r.map} ${mapName(r.map)}`.toLowerCase().includes(q);
+  });
+  const pk = r => (r.played||"") + String(r.mtime).padStart(12,"0");
+  const sorters = {new:(a,b)=>pk(b).localeCompare(pk(a)), old:(a,b)=>pk(a).localeCompare(pk(b)), long:(a,b)=>(b.dur||0)-(a.dur||0), ver:(a,b)=>(+b.ver||0)-(+a.ver||0)};
+  list.sort(sorters[sort]);
+  $("#grid").innerHTML = list.length ? list.map((r,i)=>{
+    const [st,cls] = statOf(r);
+    return `<div class="rc deco-card ${sel===r.path?"sel":""}" style="--c:${ERA_C[r.era]||"var(--dim)"};animation-delay:${Math.min(i,20)*18}ms" data-p="${esc(r.path)}">
+      <div class="stripe"></div>
+      <div class="row1"><span class="v">V${esc(r.ver||"?")}</span><span>·</span><span title="Дата выхода этой версии игры">${playedOf(r)}</span><span class="st ${cls}"><span class="dot"></span></span></div>
+      <div class="id">${spaced(r.match)}</div>
+      <div class="meta"><span>${esc(mapName(r.map))}</span><span>·</span><b>${fmtDur(r.dur)}</b></div>
+      <div class="meta" style="margin-top:4px"><span class="${cls}" style="font-size:12px">${st}</span></div>
+      <div class="play"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M7 4l14 8-14 8z" fill="currentColor"/></svg></div></div>`;
+  }).join("") : `<div class="empty" style="grid-column:1/-1"><div class="big">Пусто</div>${S.replays.length?"Ничего не подходит под фильтр.":"Реплеи не найдены — проверь папку Deadlock в настройках или добавь .dem вручную."}</div>`;
+  document.querySelectorAll(".rc").forEach(el=>{
+    el.onclick = ()=>{ sel = el.dataset.p; buildOverride=""; document.querySelectorAll(".rc").forEach(x=>x.classList.toggle("sel",x===el)); renderDetail(); };
+    el.ondblclick = ()=>{ sel = el.dataset.p; play(); };
+  });
+  renderDetail();
+}
+function renderDetail(){
+  const r = S.replays.find(x=>x.path===sel);
+  const d = $("#detail");
+  if(!r){ d.innerHTML = `<div class="placeholder"><svg width="90" height="90" viewBox="0 0 48 48" fill="none" stroke="#d2aa52" stroke-width="1.2"><circle cx="24" cy="24" r="21"/><path d="M19 15l14 9-14 9z"/></svg><div class="eyebrow" style="justify-content:center">Выбери матч</div><p>Клик — подробности,<br>двойной клик — сразу смотреть.</p></div>`; return; }
+  const [st,cls] = statOf(r), era = eraById(r.era);
+  const ready = S.builds.filter(b=>!b.downloading);
+  const opts = `<option value="">Авто: ${esc(r.target||"нет билда")}</option>` + ready.map(b=>`<option value="${esc(b.path)}" ${buildOverride===b.path?"selected":""}>${esc(b.label)} · v${esc(b.ver)}</option>`).join("");
+  let note = "";
+  if(r.status==="era") note = `<div class="note">Билд той же эпохи (<b>v${esc(ready.find(b=>b.path===r.target_path)?.ver)}</b>) — такие реплеи обычно открываются.</div>`;
+  if(r.status==="try") note = `<div class="note warn">Билда эпохи «${esc(era?.name)}» нет — запущу в ближайшем, но скорее всего не откроется.</div>`;
+  if(r.status==="none") note = `<div class="note bad">Для этой эпохи ещё нет билда.</div>`;
+  if(r.err) note = `<div class="note bad">${esc(r.err)}</div>`;
+  d.innerHTML = `<div class="eyebrow">Матч</div><div class="id">${spaced(r.match)}</div>
+    <div class="chips"><span class="tag" style="color:${ERA_C[r.era]||"var(--dim)"}">${esc(era?.name||"эпоха ?")}</span><span class="tag ${cls}">${st}</span></div>
+    <button class="btn gold playbig" onclick="play()" ${r.err||(!r.target_path&&!buildOverride)?"disabled":""}>▶ Смотреть</button>
+    ${(r.status==="none"||r.status==="try")?(era&&era.best?`<button class="btn" style="width:100%;margin-top:10px" onclick="quickDownload('${era.best}','${r.era}')">↓ Скачать билд эпохи · v${era.best}</button>`:`<button class="btn" style="width:100%;margin-top:10px" onclick="goDownload('${r.era}')">↓ Найти билд эпохи</button>`):""}
+    <div style="margin-top:14px"><select class="sel" style="width:100%" onchange="buildOverride=this.value;renderDetail()">${opts}</select></div>
+    <div class="rows">
+      <div><span>Версия</span><b>v${esc(r.ver||"?")}</b></div>
+      <div><span>Карта</span><b>${esc(mapName(r.map))}</b></div>
+      <div><span>Длительность</span><b>${fmtDur(r.dur)}</b></div>
+      <div><span>Размер</span><b>${fmtSize(r.size)}</b></div>
+      <div><span>Сыгран</span><b title="По дате выхода версии v${esc(r.ver)}">${r.played?"≈ "+fmtD(r.played):"—"}</b></div>
+      <div><span>Файл скачан</span><b>${fmtDate(r.mtime)}</b></div>
+      <div><span>Сервер</span><b title="${esc(r.server)}">${esc((r.server||"—").replace("Valve Deadlock ",""))}</b></div>
+    </div>${note}
+    <div style="margin-top:auto;padding-top:16px;display:flex;gap:8px">
+      <button class="btn sm" style="flex:1" onclick="copyCmd()">Копировать playdemo</button></div>`;
+}
+async function play(){
+  const r = S.replays.find(x=>x.path===sel); if(!r) return;
+  const build = buildOverride || r.target_path;
+  if(!build){ goDownload(r.era); return; }
+  try{
+    const res = await call("/api/play", {replay:r.path, build});
+    try{ await navigator.clipboard.writeText(res.cmd); }catch(e){}
+    toast(`▶ Запускаю реплей <b>${spaced(r.match)}</b>.<br>Если не стартанёт сам — в игре <span class="kbd">F7</span>, затем <span class="kbd">Ctrl+V</span>: <code>${esc(res.cmd)}</code>${res.old?"<br><small style='color:var(--amber)'>Из старого билда в матчмейкинг не заходи.</small>":""}`,"gold",9000);
+  }catch(e){ toast("Не запустилось: "+esc(e.message),"err",7000); }
+}
+async function copyCmd(){
+  const r = S.replays.find(x=>x.path===sel); if(!r) return;
+  const cmd = "playdemo replays/"+r.name.replace(/\.dem$/i,"");
+  try{ await navigator.clipboard.writeText(cmd); toast(`Скопировано: <code>${esc(cmd)}</code>`,"ok"); }catch(e){ toast(esc(cmd)); }
+}
+async function addDem(){
+  try{ const r = await call("/api/pick",{kind:"dem"}); if(r.paths.length){ toast(`Добавлено: ${r.paths.length}`,"ok"); load(); } }catch(e){ toast(esc(e.message),"err"); }
+}
+
+/* ---------------- билды */
+function renderBuilds(){
+  const cards = S.builds.map(b=>{
+    const era = eraById(b.era);
+    const n = S.replays.filter(r=>r.target_path===b.path && ["exact","era"].includes(r.status)).length;
+    return `<div class="bc deco-card ${b.downloading?"dl":""}" style="--c:${ERA_C[b.era]||"var(--brass)"}">
+      <div class="eyebrow" style="color:${ERA_C[b.era]||"var(--brass)"}">${b.current?"Текущая игра · Steam":esc(era?.name||"эпоха ?")}</div>
+      <div class="ver" style="margin-top:10px">v${esc((b.current||b.complete ? b.ver : (b.expect_ver||b.ver))||"?")}</div>
+      <div class="lb">${esc(b.label)} ${b.downloading?`<span class="tag mid" style="margin-left:6px">качается</span>`:""}${b.interrupted?`<span class="tag no" style="margin-left:6px">не докачан</span>`:""}</div>
+      <div class="rows">
+        <div><span>Сборка</span><b>${esc(b.date||"—")}</b></div>
+        <div><span>Размер</span><b>${b.current?"—":fmtSize(b.size)}</b></div>
+        ${b.current?"":`<div><span>Режим</span><b>${b.mode==="light"?"Лёгкий":b.mode==="full"?"Полный":"—"}</b></div>`}
+        <div><span>Открывает реплеев</span><b>${n}</b></div>
+      </div>
+      ${b.interrupted&&b.error?`<div class="note bad" style="margin:-4px 0 14px">${esc(b.error)}</div>`:""}
+      <div class="acts">${b.current?`<span class="sub">Обновляется через Steam</span>`:
+        `${b.interrupted?`<button class="btn sm gold" onclick='resumeB(${JSON.stringify(b.path)})'>Докачать</button>`:""}<button class="btn sm" onclick='openB(${JSON.stringify(b.path)})'>Папка</button><button class="btn sm danger" onclick='delB(${JSON.stringify(b.path)},${JSON.stringify(b.label)})'>Удалить</button>`}</div></div>`;
+  }).join("");
+  $("#bgrid").innerHTML = cards + `<div class="bc deco-card add" onclick="goDownload()"><div><div class="plus">＋</div><div class="eyebrow" style="justify-content:center">Новый билд</div></div></div>`;
+}
+async function resumeB(p){
+  const b = S.builds.find(x=>x.path===p), c = b && b.expect_ver && S.catalog[b.expect_ver];
+  try{ S = await call("/api/resume",{path:p, manifests: c ? c.manifests : null}); render(); }catch(e){ toast(esc(e.message),"err"); } }
+async function openB(p){ try{ await call("/api/open",{path:p}); }catch(e){ toast(esc(e.message),"err"); } }
+async function delB(p, label){
+  if(!await confirmBox("Удалить билд?", `«${label}» будет удалён с диска насовсем. ID манифестов останутся в каталоге — его можно будет скачать снова.`, "Удалить")) return;
+  try{ S = await call("/api/delete",{path:p}); render(); toast(`Удалён ${esc(label)}`,"ok"); }catch(e){ toast(esc(e.message),"err"); }
+}
+
+/* ---------------- загрузка */
+function goDownload(era){ if(era) dl.era = era; dl.preset=null; show("download"); renderDownload(true); }
+function renderAuto(){
+  const cur = S.builds.find(b=>b.current);
+  const need = S.eras.filter(e=>e.count && !e.builds.length && !(e.id==="cns" && cur));
+  if(!need.length){ $("#auto").innerHTML = `<div class="result ok"><span class="ic" style="color:var(--green)">✔</span><span>Все эпохи твоих реплеев уже покрыты — качать ничего не нужно.</span></div>`; return; }
+  $("#auto").innerHTML = need.map(e=>{
+    const c = e.best && S.catalog[e.best];
+    return `<div class="result" style="margin:0 0 10px;--c:${ERA_C[e.id]}"><span class="ic" style="color:${ERA_C[e.id]}">◆</span>
+      <div style="flex:1"><b>${esc(e.name)}</b> · ${e.count} реплеев (v${e.vmin}–v${e.vmax})<br><span class="sub" style="margin:0">${c?`Подходит билд <b style="color:var(--text)">v${e.best}</b> от ${esc(fmtD(c.date)||c.date||"")}${c.source==="tracker"?" · из трекера":" · проверен"}`:`В каталоге пока нет билда этой эпохи — нужен ${esc(e.hint)}.${e.steamdb?` <a href="${e.steamdb}">Открыть на SteamDB ↗</a>`:""}`}</span></div>
+      ${c?`<button class="btn gold" onclick="quickDownload('${e.best}','${e.id}')">↓ Скачать</button>`:`<button class="btn" onclick="dl.era='${e.id}';dl.preset=null;renderDownload(true);document.querySelector('#eraChoice').scrollIntoView({behavior:'smooth'})">Вручную ↓</button>`}</div>`;
+  }).join("");
+}
+function renderDownload(fill){
+  renderAuto();
+  if(!dl.era){ const need = S.eras.find(e=>e.count && !e.builds.length && e.id!=="cns"); dl.era = (need||S.eras[0]).id; }
+  const era = eraById(dl.era);
+  $("#eraChoice").innerHTML = S.eras.map(e=>`<div class="opt ${dl.era===e.id?"on":""}" style="--c:${ERA_C[e.id]}" onclick="dl.era='${e.id}';dl.preset=null;renderDownload(true)">
+     <div class="t">${esc(e.name)}</div><div class="d">${e.count} реплеев · ${e.builds.length?"✓ есть билд":"нет билда"}</div></div>`).join("");
+  $("#s1hint").innerHTML = `Для <b>${esc(era.name)}</b> бери на SteamDB <b>${esc(era.hint)}</b>.` + (era.steamdb?` <button class="btn sm" onclick="extOpen('${era.steamdb}')">Открыть это обновление на SteamDB ↗</button>`:"");
+  const pres = Object.entries(S.catalog).filter(([v])=>{const n=+v;return n>=era.from&&n<=era.to;}).sort((a,b)=>+b[0]-+a[0]).slice(0,6);
+  $("#presets").innerHTML = pres.length ? `<span class="sub" style="align-self:center;margin:0 6px 0 0">Из каталога:</span>` + pres.map(([v,e])=>
+     `<button class="pill ${dl.preset===v?"on":""}" onclick="usePreset('${v}')">v${v} · ${esc(fmtD(e.date)||"")}</button>`).join("") : `<span class="sub">В каталоге пока нет билдов этой эпохи — вставь ID вручную.</span>`;
+  if(fill || !$("#mfs").children.length){
+    $("#mfs").innerHTML = S.depots.map(([d,desc,sz])=>`<div class="mf"><div class="lbl">${d}<small>${esc(desc)}, ${esc(sz)}</small></div>
+      <div class="field"><input id="mf${d}" placeholder="ID манифеста" inputmode="numeric"></div>
+      <button class="btn sm" onclick="extOpen('https://steamdb.info/depot/${d}/manifests/')">SteamDB ↗</button></div>`).join("");
+    if(pres.length && !dl.preset) usePreset(pres[0][0], true);
+    $("#bname").value = "build_" + (dl.preset || era.id);
+  }
+  renderCheck(); estimates();
+  const act = S.builds.filter(b=>b.downloading);
+  $("#activeDl").innerHTML = act.length ? `<h4 style="margin-top:18px">Сейчас качается</h4>` + act.map(b=>`<div class="result" style="margin-top:8px"><div class="spin"></div><div><b>${esc(b.label)}</b><br><span class="sub" style="margin:0">${fmtSize(b.size)} на диске</span></div></div>`).join("") : "";
+  document.querySelectorAll("#modeChoice .opt").forEach(o=>{ o.classList.toggle("on", o.dataset.m===dl.mode); o.onclick=()=>{dl.mode=o.dataset.m;renderDownload();}; });
+}
+function usePreset(v, quiet){
+  const e = S.catalog[v]; if(!e) return; dl.preset = v;
+  S.depots.forEach(([d])=>{ const i=$("#mf"+d); if(i) i.value = e.manifests[d]||""; });
+  $("#bname").value = "build_"+v;
+  if(!quiet) renderDownload();
+}
+function manifests(){ const m={}; S.depots.forEach(([d])=>m[d]=($("#mf"+d)?.value||"").trim()); return m; }
+function renderCheck(){
+  const j = S.job && S.job.kind==="check" ? S.job : null, el = $("#checkRes"), era = eraById(dl.era);
+  if(j && ["running","login"].includes(j.status)){ el.className="result"; el.innerHTML=`<div class="spin"></div><span>${esc(j.phase||"Проверяю…")}</span>`; return; }
+  if(j && j.status==="failed"){ el.className="result bad"; el.innerHTML=`<span class="ic" style="color:var(--red)">✕</span><span>${esc(j.error)}</span>`; return; }
+  const c = j && j.status==="done" ? j.result : null;
+  if(!c){ el.className="result"; el.innerHTML=`<span class="ic">◇</span><span>Версия ещё не проверена.</span>`; return; }
+  const v=+c.ver, ok = v>=era.from && v<=era.to;
+  el.className = "result "+(ok?"ok":"bad");
+  el.innerHTML = ok ? `<span class="ic" style="color:var(--green)">✔</span><span>Манифест — <b>v${esc(c.ver)}</b> от ${esc(c.date)}. Это эпоха «${esc(era.name)}», подходит.</span>`
+                    : `<span class="ic" style="color:var(--red)">✕</span><span>Манифест — <b>v${esc(c.ver)}</b> от ${esc(c.date)}, это не эпоха «${esc(era.name)}». Возьми другое обновление.</span>`;
+  if(ok && !dl.preset) $("#bname").value = "build_"+c.ver;
+}
+async function doCheck(){
+  const m = manifests(); if(!Object.values(m).some(Boolean)) return toast("Вставь хотя бы один ID манифеста","err");
+  if(!S.dd) return toast("Сначала установи DepotDownloader","err");
+  try{ S = await call("/api/check",{manifests:m}); render(); }catch(e){ toast(esc(e.message),"err"); }
+}
+async function estimates(){
+  const maps = [];
+  for(const [m,id] of [[true,"#estL"],[false,"#estF"]]){
+    call("/api/estimate",{light:m, maps}).then(r=>{ $(id).textContent = r.bytes? "≈ "+fmtSize(r.bytes) : "—"; }).catch(()=>{});
+  }
+}
+async function doDownload(){
+  const m = manifests();
+  if(S.depots.some(([d])=>!/^\d+$/.test(m[d]))) return toast("Нужны ID всех трёх депотов","err");
+  const ck = S.job && S.job.kind==="check" && S.job.status==="done" ? S.job.result : null;
+  const ver = ck?.ver || dl.preset || "";
+  if(!S.dd) return toast("Сначала установи DepotDownloader","err");
+  try{ S = await call("/api/download",{manifests:m, name:$("#bname").value.trim(), light:dl.mode==="light", seed:$("#seed").checked, maps:[], ver, era:dl.era}); render(); }
+  catch(e){ toast(esc(e.message),"err",7000); }
+}
+
+/* ---------------- настройки */
+function renderSettings(){
+  if(document.activeElement && $("#form").contains(document.activeElement)) return;
+  const c = S.cfg;
+  const row = (k,label,help,pickKind)=>`<div class="frow"><label>${label}<small>${help}</small></label>
+    <div class="field"><input id="c_${k}" value="${esc(c[k]||"")}"></div>${pickKind?`<button class="btn sm" onclick="pickTo('${k}','${pickKind}')">Выбрать</button>`:"<span></span>"}</div>`;
+  $("#form").innerHTML = row("deadlock_dir","Папка Deadlock","…\\steamapps\\common\\Deadlock","dir")
+    + row("builds_dir","Папка билдов","~37 ГБ на эпоху. Лучше на том же диске, что и игра","dir")
+    + `<div class="frow"><label>DepotDownloader<small>${S.dd?"Установлен ✓ "+esc(S.dd):"Не установлен"}</small></label><div class="sub" style="margin:0">Скачивает старые версии игры со Steam под твоим аккаунтом.</div><button class="btn sm" onclick="installDD()">${S.dd?"Обновить":"Установить"}</button></div>`
+    + `<div class="frow"><label>Аккаунт Steam<small>Вход только по QR из приложения Steam</small></label><div class="sub" style="margin:0">${S.account?"Вход запомнен: <b style='color:var(--text)'>"+esc(S.account)+"</b>":"Ещё не входил — QR появится при первой загрузке."}</div>${S.account?`<button class="btn sm" onclick="forgetAcc()">Забыть</button>`:"<span></span>"}</div>`
+    + `<div class="frow"><label>Запуск старых билдов<small>Как Steam видит старую версию игры</small></label>
+       <select class="sel" id="c_old_appid"><option value="480" ${c.old_appid!=="1422450"?"selected":""}>Отдельно от Deadlock (рекомендуется) — Steam покажет «Spacewar»</option><option value="1422450" ${c.old_appid==="1422450"?"selected":""}>Как Deadlock — если отдельно не запускается</option></select><span></span></div>`
+    + `<div class="frow"><label>Языки в лёгком режиме<small>Остальные языки не качаются</small></label><div class="field"><input id="c_langs" value="${esc((c.langs||[]).join(", "))}"></div><span></span></div>`
+    + `<div style="display:flex;justify-content:flex-end;margin-top:18px"><button class="btn gold" onclick="saveCfg()">Сохранить</button></div>`;
+}
+async function forgetAcc(){ try{ S = await call("/api/config",{forget_account:true}); render(); toast("Аккаунт забыт — в следующий раз будет QR","ok"); }catch(e){} }
+async function pickTo(k, kind){ const r = await call("/api/pick",{kind}).catch(e=>({paths:[]})); if(r.paths[0]) $("#c_"+k).value = r.paths[0]; }
+async function saveCfg(){
+  const b = {}; ["deadlock_dir","builds_dir","old_appid"].forEach(k=>b[k]=$("#c_"+k).value);
+  b.langs = $("#c_langs").value.split(",").map(s=>s.trim()).filter(Boolean);
+  try{ S = await call("/api/config", b); document.activeElement.blur(); render(); toast("Сохранено","ok"); }catch(e){ toast(esc(e.message),"err"); }
+}
+
+/* ---------------- внешние ссылки: всегда в браузере по умолчанию */
+async function extOpen(url){ try{ await call("/api/open_url",{url}); toast("Открыл в браузере","ok",1800); }catch(e){ toast(esc(e.message),"err"); } }
+document.addEventListener("click", e=>{ const a = e.target.closest("a[href^='http']"); if(a){ e.preventDefault(); extOpen(a.href); } });
+
+/* ---------------- фоновые операции */
+let lastJobStatus = null;
+function qrSvg(m){
+  const n = m.length, w = Math.max(...m.map(r=>r.length));
+  let r = ""; m.forEach((row,y)=>row.forEach((v,x)=>{ if(v) r += `<rect x="${x}" y="${y}" width="1.02" height="1.02"/>`; }));
+  return `<svg viewBox="0 0 ${w} ${n}" shape-rendering="crispEdges"><rect width="${w}" height="${n}" fill="#fff"/><g fill="#000">${r}</g></svg>`;
+}
+function renderJob(){
+  const j = S && S.job, d = $("#dock");
+  $("#qrm").classList.toggle("on", !!(j && j.qr && j.status==="login"));
+  if(j && j.qr) $("#qrimg").innerHTML = qrSvg(j.qr);
+  if(!j){ d.classList.remove("on"); return; }
+  const active = ["running","login"].includes(j.status);
+  const pct = j.percent==null ? null : Math.max(0,Math.min(100,j.percent));
+  const icon = active ? `<div class="spin"></div>` : j.status==="done" ? `<span style="color:var(--green);font-size:18px">✔</span>` : `<span style="color:var(--red);font-size:18px">✕</span>`;
+  const msg = j.status==="failed" ? esc(j.error||"Ошибка") : j.status==="cancelled" ? "Отменено" : esc(j.phase||"…");
+  d.className = "dock deco-card on" + (j.status==="done"?" done":"") + (["failed","cancelled"].includes(j.status)?" fail":"") + (d.classList.contains("log")?" log":"");
+  d.innerHTML = `<div class="hd">${icon}<b>${esc(j.title)}</b>${j.steps>1?`<span class="tag t">шаг ${j.step}/${j.steps}</span>`:""}</div>
+    <div class="ph" title="${msg}">${msg}</div>
+    <div class="prog ${active&&pct==null?"ind":""}"><i style="width:${pct==null?0:pct}%"></i></div>
+    <div class="ft"><span>${pct!=null?pct.toFixed(1)+"%":""} · ${Math.floor(j.elapsed/60)}:${String(j.elapsed%60).padStart(2,"0")}</span><span class="sp"></span>
+      <button class="btn sm" onclick="$('#dock').classList.toggle('log')">Лог</button>
+      ${active?`<button class="btn sm danger" onclick="cancelJob()">Отмена</button>`:`<button class="btn sm" onclick="dismissJob()">Закрыть</button>`}</div>
+    <pre>${esc((j.log||[]).join("\n"))}</pre>`;
+  const pre = d.querySelector("pre"); if(pre) pre.scrollTop = pre.scrollHeight;
+}
+async function cancelJob(){ if(!await confirmBox("Отменить?","Уже скачанное останется — потом можно будет докачать.","Отменить")) return; await call("/api/job/cancel",{}).catch(()=>{}); }
+async function dismissJob(){ try{ S = await call("/api/job/dismiss",{}); render(); }catch(e){} }
+async function pollJob(){
+  if(S && S.job && ["running","login"].includes(S.job.status)){
+    try{
+      const r = await call("/api/job"); S.job = r.job; renderJob();
+      if(dl && view==="download") renderCheck();
+      if(r.job && !["running","login"].includes(r.job.status)){
+        const j = r.job;
+        if(j.status==="done") toast(j.kind==="download"?`Билд готов: <b>${esc(j.result?.name)}</b> · v${esc(j.result?.ver)}`:esc(j.phase||"Готово"),"ok",8000);
+        if(j.status==="done" && j.result?.warn) toast(esc(j.result.warn),"err",15000);
+        if(j.status==="failed") toast("Не получилось: "+esc(j.error),"err",10000);
+        load();
+      }
+    }catch(e){}
+  }
+  setTimeout(pollJob, 1000);
+}
+
+/* ---------------- навигация, клавиши, опрос */
+function show(v){ view=v; document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+  document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on", s.id==="v-"+v)); }
+document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>show(b.dataset.v));
+$("#q").oninput = renderArchive; $("#sort").onchange = renderArchive;
+document.addEventListener("keydown", e=>{
+  if(e.key==="/" && document.activeElement.tagName!=="INPUT"){ e.preventDefault(); show("archive"); $("#q").focus(); }
+  if(e.key==="Enter" && view==="archive" && document.activeElement.tagName!=="INPUT" && sel) play();
+  if(e.key==="Escape") $("#modal").classList.remove("on");
+  if(e.key==="F5"){ e.preventDefault(); load(true); }
+});
+setInterval(()=>call("/api/ping",{}).catch(()=>{}), 5000);
+document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) call("/api/ping",{}).catch(()=>{}); });
+window.addEventListener("pagehide", ()=>{ try{ navigator.sendBeacon("/api/bye?t="+encodeURIComponent(TOKEN)); }catch(e){} });
+setInterval(()=>{ if(S && (S.builds.some(b=>b.downloading) || view==="builds")) load(); }, 5000);
+window.addEventListener("focus", ()=>load());
+load(); pollJob();
+</script>
+</body>
+</html>
