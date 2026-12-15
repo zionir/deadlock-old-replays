@@ -1,0 +1,13 @@
+# данные пользователя
+config.json
+catalog.user.json
+eras.user.json
+oldreplays.log
+cache/
+tools/
+builds/
+# сборка
+python/
+dist/
+__pycache__/
+*.pyc
